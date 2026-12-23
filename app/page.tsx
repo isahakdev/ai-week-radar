@@ -1,0 +1,107 @@
+"use client";
+import {useState} from "react";
+type Lang="bn"|"en";
+const img={
+ hero:"https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1400&q=80",
+ code:"https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=1000&q=80",
+ chip:"https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80",
+ robot:"https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=1000&q=80",
+ voice:"https://images.unsplash.com/photo-1589254065878-42c9da997008?auto=format&fit=crop&w=1000&q=80",
+ phone:"https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=1000&q=80",
+ shield:"https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1000&q=80",
+};
+const items=[
+ {cat:"model",date:"21 Dec 2026",co:"Anthropic",img:img.code,
+  bn:{t:"Claude Opus 5.6 ও Sonnet 5.6",d:"কোডিং, বিশ্লেষণ আর ডিজাইনে নতুন প্রজন্মের Claude — আগের প্রজন্মের দামেই, কঠোর নিরাপত্তা সীমাসহ। Sonnet 5.6 এখন ফ্রি প্ল্যানের ডিফল্ট মডেল বলেও জানানো হয়েছে।"},
+  en:{t:"Claude Opus 5.6 & Sonnet 5.6",d:"A new Claude generation for coding, analysis and design at predecessor pricing, with strict safeguards. Sonnet 5.6 is reported as the new free-plan default."},
+  src:"eYssen AI · 21 Dec 2026",url:"https://www.eyssen.ai/blog/latest-ai-news-35/latest-ai-news-december-21-2026-658"},
+ {cat:"model",date:"21 Dec 2026",co:"OpenAI",img:img.chip,
+  bn:{t:"Voyager প্রোগ্রাম ও GPT-Ada",d:"সবচেয়ে অগ্রসর, এখনো প্রকাশ না-হওয়া মডেলের জন্য আমন্ত্রণভিত্তিক Voyager প্রোগ্রাম। প্রথম মডেল GPT-Ada বৈজ্ঞানিক আবিষ্কার, চিপ ডিজাইন ও জটিল ইঞ্জিনিয়ারিংয়ের জন্য নির্বাচিত প্রতিষ্ঠানকে দেওয়া হচ্ছে।"},
+  en:{t:"Voyager programme & GPT-Ada",d:"An invitation-only programme for OpenAI's most advanced unreleased models. GPT-Ada goes first to selected organisations for science, chip design and complex engineering."},
+  src:"AI Release Weekly · 16–21 Dec 2026",url:"https://prds98.com/post/66/"},
+ {cat:"security",date:"Dec 2026",co:"OpenAI · Google",img:img.shield,
+  bn:{t:"সাইবার নিরাপত্তায় বিশেষ মডেল",d:"একই সপ্তাহে OpenAI-এর GPT-6.2 Cyber (Daybreak প্রোগ্রামে সীমিত) আর Google-এর Gemini Titanium (অনুমোদিত পার্টনারদের জন্য) — দুর্বলতা খোঁজা, প্যাচ লেখা আর নিজের প্যাচ পরীক্ষা করাই এদের কাজ। সাধারণ ব্যবহারকারীর জন্য নয়।"},
+  en:{t:"Dedicated cybersecurity models",d:"OpenAI's GPT-6.2 Cyber (limited Daybreak access) and Google's Gemini Titanium (approved partners) arrived the same week — finding flaws, writing patches and testing them. Not for general users."},
+  src:"AI Release Weekly · Dec 2026",url:"https://prds98.com/post/66/"},
+ {cat:"live",date:"18 Dec 2026",co:"OpenAI · Google",img:img.voice,
+  bn:{t:"লাইভ ভয়েস এখন ভিডিওসহ",d:"GPT-Live-1.2 আর Gemini Live Duplex — দুটোই একসঙ্গে শুনতে, দেখতে আর বলতে পারে। ডিভাইস সাহায্য বা সাইনবোর্ড অনুবাদের মতো কাজে ক্যামেরা দেখিয়ে সরাসরি কথা বলা যাবে।"},
+  en:{t:"Live voice now sees video",d:"GPT-Live-1.2 and Gemini Live Duplex listen, watch and speak at once — point the camera and talk for device help or translating signs."},
+  src:"AI Finder · Dec 2026",url:"https://myehyai.com/ai-news/"},
+ {cat:"model",date:"18 Dec 2026",co:"Google",img:img.robot,
+  bn:{t:"Gemini Helium — দ্রুত কাজের মডেল",d:"কোডিং আর ওয়ার্কফ্লোর জন্য দ্রুতগতির Gemini Helium এসেছে Gemini অ্যাপ, API আর Antigravity-তে। Google তাদের মডেল পরিবারের নাম দিয়েছে Helium, Neon, Carbon ও Titanium।"},
+  en:{t:"Gemini Helium — the fast worker",d:"A faster Gemini for coding and workflows in the Gemini app, API and Antigravity. Google's family is now Helium, Neon, Carbon and Titanium."},
+  src:"WildPath AI Weekly · 14–20 Dec 2026",url:"https://wildpath.io/ai-weekly/2026-12-14"},
+ {cat:"agent",date:"21 Dec 2026",co:"Google",img:img.phone,
+  bn:{t:"Antigravity এখন ফোনেও",d:"Google Antigravity-র Android ও iOS অ্যাপ এসেছে — ল্যাপটপ ছাড়াই রিমোট ক্লাউড এজেন্ট চালু করা আর ডেস্কটপ/CLI-এর কাজ লাইভ দেখা যাবে। ইউরোপে এখনো আসেনি বলে জানানো হয়েছে।"},
+  en:{t:"Antigravity on your phone",d:"The Antigravity Android/iOS app starts remote cloud agents without a laptop and follows desktop/CLI work live. Not yet in Europe, per reports."},
+  src:"eYssen AI · 21 Dec 2026",url:"https://www.eyssen.ai/blog/latest-ai-news-35/latest-ai-news-december-21-2026-658"},
+ {cat:"agent",date:"14 Dec 2026",co:"OpenAI · Anthropic",img:img.robot,
+  bn:{t:"AI এখন কম্পিউটার চালায়",d:"OpenAI Skydive স্ক্রিন দেখে মাউস-কিবোর্ড চালায়, গুরুত্বপূর্ণ কাজের আগে অনুমতি চায়। Anthropic-এর Claude Duet ইমেইল-ক্যালেন্ডার-ডকুমেন্ট দেখে নিজে থেকে কাজ শুরু করে — দুটোই সীমিত প্ল্যানে।"},
+  en:{t:"AI now operates the computer",d:"OpenAI Skydive sees the screen and drives mouse/keyboard, asking before important actions. Claude Duet checks mail, calendar and docs and starts work itself — both on limited plans."},
+  src:"Zenn AI Roundup · 10–17 Dec 2026",url:"https://zenn.dev/aidocs/articles/38b1f438b31192?locale=en"},
+ {cat:"model",date:"11 Dec 2026",co:"OpenAI",img:img.hero,
+  bn:{t:"GPT-6.3 Astra — অডিও-ভিডিও সরাসরি",d:"ট্রান্সক্রিপশন বা ফ্রেম কাটা ছাড়াই অডিও-ভিডিও সরাসরি বোঝে এমন ফ্ল্যাগশিপ মডেল। দীর্ঘ সময় ধরে চলা কাজের জন্য Persistent Mode-এর কথাও জানানো হয়েছে।"},
+  en:{t:"GPT-6.3 Astra — native audio/video",d:"A flagship that understands audio and video directly, without transcription or frame extraction, with a Persistent Mode for long-running tasks."},
+  src:"AI Briefing · Dec 2026",url:"https://aibriefing.io/brief/2026-12/"},
+ {cat:"live",date:"21 Dec 2026",co:"Mistral · Meta",img:img.voice,
+  bn:{t:"কণ্ঠ আর সহযোগিতায় নতুন ঢেউ",d:"Mistral-এর Voxtral 3.1 স্পিচ মডেল পাবলিক প্রিভিউতে। Meta-র Muse Network-এ পরিবার-বন্ধু-সহকর্মীর AI এজেন্টরা একসঙ্গে ক্যালেন্ডার, ট্রিপ আর প্রজেক্ট সামলাতে পারবে।"},
+  en:{t:"New waves in voice & collaboration",d:"Mistral's Voxtral 3.1 speech models in public preview. Meta's Muse Network lets family, friends' and colleagues' agents coordinate calendars, trips and projects."},
+  src:"eYssen AI · 21 Dec 2026",url:"https://www.eyssen.ai/blog/latest-ai-news-35/latest-ai-news-december-21-2026-658"},
+];
+const cats=[["all","সব","All"],["model","নতুন মডেল","Models"],["agent","এজেন্ট","Agents"],["live","লাইভ ভয়েস","Live voice"],["security","নিরাপত্তা","Security"]];
+const rows=[
+ ["Claude Opus 5.6 / Sonnet 5.6","Anthropic","কোডিং, বিশ্লেষণ, ডিজাইন","Coding, analysis, design","সাধারণ ব্যবহারকারী ও ডেভেলপার","Users & developers"],
+ ["GPT-6.3 Astra","OpenAI","অডিও-ভিডিও সরাসরি বোঝা, দীর্ঘ কাজ","Native audio/video, long tasks","API ও ChatGPT ব্যবহারকারী","API & ChatGPT users"],
+ ["Gemini Helium","Google","দ্রুত কোডিং ও ওয়ার্কফ্লো","Fast coding & workflows","Gemini অ্যাপ, API, Antigravity","Gemini app, API, Antigravity"],
+ ["GPT-Ada (Voyager)","OpenAI","বিজ্ঞান, চিপ ডিজাইন, ইঞ্জিনিয়ারিং","Science, chip design, engineering","শুধু আমন্ত্রিত প্রতিষ্ঠান","Invited organisations only"],
+ ["GPT-6.2 Cyber / Gemini Titanium","OpenAI · Google","দুর্বলতা খোঁজা ও প্যাচ","Finding flaws & patching","অনুমোদিত নিরাপত্তা দল","Approved security teams"],
+];
+export default function Home(){
+ const [lang,setLang]=useState<Lang>("bn");const [dark,setDark]=useState(false);const [cat,setCat]=useState("all");
+ const bn=lang==="bn";
+ const toggleDark=()=>{const n=!dark;setDark(n);document.body.classList.toggle("dark",n)};
+ const shown=items.filter(i=>cat==="all"||i.cat===cat);
+ return(<>
+ <header><div className="wrap nav"><div className="logo">AI <span>{bn?"সপ্তাহের রাডার":"Week Radar"}</span></div>
+ <div style={{display:"flex",gap:8}}><button className="btn" onClick={()=>setLang(bn?"en":"bn")}>{bn?"EN":"বাংলা"}</button>
+ <button className="btn" onClick={toggleDark}>{dark?"☀️":"🌙"}</button></div></div></header>
+ <main className="wrap">
+  <div className="hero"><div>
+   <div className="eyebrow">{bn?"বিশ্ব AI পর্যালোচনা · ডিসেম্বর ২০২৬":"World AI review · December 2026"}</div>
+   <h1>{bn?"এই সপ্তাহে AI যেদিকে মোড় নিল":"Where AI turned this week"}</h1>
+   <p className="lead">{bn?"চ্যাটে উত্তর দেওয়ার যুগ পেরিয়ে AI এখন স্ক্রিন দেখে, কম্পিউটার চালায়, ফোন থেকে এজেন্ট চালু করে আর একসঙ্গে শুনে-দেখে-বলে। সপ্তাহের বড় আপডেটগুলো সূত্রসহ এক ড্যাশবোর্ডে — কোনটা আপনার কাজে লাগবে, কোনটা এখনো সীমিত, সেটাও পরিষ্কার করে।":"Beyond chat answers, AI now sees screens, operates computers, launches agents from phones, and listens, watches and speaks at once. The week's big updates in one dashboard, with sources — what you can use, and what is still limited."}</p>
+   <div className="pills"><span className="pill">Claude 5.6</span><span className="pill">GPT-Ada</span><span className="pill">Gemini Helium</span><span className="pill">Antigravity Mobile</span><span className="pill">GPT-Live</span></div>
+  </div><img src={img.hero} alt="AI artwork"/></div>
+
+  <section><h2>{bn?"রাডারে যা ধরা পড়ল":"On the radar"}</h2>
+  <p className="sub">{bn?"বিভাগ বেছে ফিল্টার করুন। প্রতিটি কার্ডে তারিখ ও সূত্রের লিংক আছে — দাবিগুলো সংশ্লিষ্ট কোম্পানি/প্রতিবেদনের, নিজে যাচাই করে নেওয়াই ভালো।":"Filter by category. Every card carries its date and source link — claims are the companies'/reports', so verify before relying on them."}</p>
+  <div className="filters">{cats.map(c=><button key={c[0]} className={"btn"+(cat===c[0]?" on":"")} onClick={()=>setCat(c[0])}>{bn?c[1]:c[2]}</button>)}</div>
+  <div className="grid">{shown.map(i=>(<article className="card" key={i.bn.t}><img src={i.img} alt={i.co}/>
+   <div className="in"><div className="meta"><span>{i.co}</span><span>{i.date}</span></div>
+   <h3>{bn?i.bn.t:i.en.t}</h3><p>{bn?i.bn.d:i.en.d}</p>
+   <a className="src" href={i.url} target="_blank" rel="noreferrer">{bn?"সূত্র":"Source"}: {i.src} ↗</a></div></article>))}</div></section>
+
+  <section><h2>{bn?"এক নজরে তুলনা":"Side-by-side"}</h2>
+  <p className="sub">{bn?"কোন মডেল কার জন্য — সীমিত অ্যাক্সেসের বিষয়টা খেয়াল রাখুন।":"Which model is for whom — note the limited-access rows."}</p>
+  <div className="tablewrap"><table><thead><tr><th>{bn?"মডেল":"Model"}</th><th>{bn?"কোম্পানি":"Company"}</th><th>{bn?"শক্তির জায়গা":"Strength"}</th><th>{bn?"কার জন্য":"For whom"}</th></tr></thead>
+  <tbody>{rows.map(r=>(<tr key={r[0]}><td><b>{r[0]}</b></td><td>{r[1]}</td><td>{bn?r[2]:r[3]}</td><td>{bn?r[4]:r[5]}</td></tr>))}</tbody></table></div></section>
+
+  <section><h2>{bn?"সপ্তাহের টাইমলাইন":"The week's timeline"}</h2>
+  <div className="timeline">
+   <div className="tl"><b>11 Dec</b><p>{bn?"GPT-6.3 Astra — অডিও-ভিডিও সরাসরি বোঝা ফ্ল্যাগশিপ।":"GPT-6.3 Astra — flagship with native audio/video."}</p></div>
+   <div className="tl"><b>14 Dec</b><p>{bn?"OpenAI Skydive — স্ক্রিন দেখে কম্পিউটার চালানো এজেন্ট।":"OpenAI Skydive — an agent that operates your computer."}</p></div>
+   <div className="tl"><b>18 Dec</b><p>{bn?"Gemini Helium, GPT-Live-1.2 আর Muse Glimmer-এর ঢেউ।":"Gemini Helium, GPT-Live-1.2 and Muse Glimmer land."}</p></div>
+   <div className="tl"><b>21 Dec</b><p>{bn?"Claude Opus/Sonnet 5.6, OpenAI Voyager ও GPT-Ada, Antigravity মোবাইল অ্যাপ, Muse Network।":"Claude Opus/Sonnet 5.6, OpenAI Voyager & GPT-Ada, Antigravity mobile app, Muse Network."}</p></div>
+  </div></section>
+
+  <section><div className="verdict"><h2>{bn?"আমাদের রায়: এজেন্টের যুগ, তবে যাচাইয়ের যুগও":"Our verdict: the agent era — and the verification era"}</h2>
+  <p>{bn?"এই সপ্তাহের মূল সুর একটাই — AI উত্তর থেকে কাজের দিকে যাচ্ছে। কিন্তু যত ক্ষমতা বাড়ছে, মানুষের অনুমতি আর যাচাই ততই গুরুত্বপূর্ণ হচ্ছে: Skydive গুরুত্বপূর্ণ কাজের আগে জিজ্ঞেস করে, সাইবার মডেলগুলো অনুমোদিত দলের বাইরে যায় না, আর সবচেয়ে শক্তিশালী মডেল আমন্ত্রণ ছাড়া মেলে না।":"This week's theme is clear — AI is moving from answers to action. But as power grows, human approval and verification matter more: Skydive asks before important actions, cyber models stay with approved teams, and the strongest model is invitation-only."}</p>
+  <div className="check">
+   <div><b>{bn?"এখনই ব্যবহারযোগ্য":"Usable now"}</b><br/>{bn?"Claude Sonnet 5.6, Gemini Helium, লাইভ ভয়েস-ভিডিও":"Claude Sonnet 5.6, Gemini Helium, live voice-video"}</div>
+   <div><b>{bn?"প্ল্যান/অঞ্চলভেদে":"Plan/region dependent"}</b><br/>{bn?"Skydive, Claude Duet, Antigravity মোবাইল":"Skydive, Claude Duet, Antigravity mobile"}</div>
+   <div><b>{bn?"এখনো সীমিত":"Still limited"}</b><br/>{bn?"GPT-Ada, GPT-6.2 Cyber, Gemini Titanium":"GPT-Ada, GPT-6.2 Cyber, Gemini Titanium"}</div>
+  </div></div></section>
+ </main>
+ <footer><div className="wrap">{bn?"AI সপ্তাহের রাডার · ডিসেম্বর ২০২৬-এর প্রকাশিত প্রতিবেদনের ভিত্তিতে তৈরি। তথ্য সংশ্লিষ্ট সূত্রের দাবি অনুযায়ী; সিদ্ধান্তের আগে মূল সূত্র দেখুন। ছবি: Unsplash।":"AI Week Radar · Built from December 2026 published reports. Details follow the cited sources; check originals before deciding. Photos: Unsplash."}</div></footer>
+ </>);
+}
