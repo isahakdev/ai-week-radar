@@ -57,7 +57,7 @@ const rows=[
  ["GPT-6.2 Cyber / Gemini Titanium","OpenAI · Google","দুর্বলতা খোঁজা ও প্যাচ","Finding flaws & patching","অনুমোদিত নিরাপত্তা দল","Approved security teams"],
 ];
 export default function Home(){
- const [lang,setLang]=useState<Lang>("bn");const [dark,setDark]=useState(false);const [cat,setCat]=useState("all");
+ const [lang,setLang]=useState<Lang>("en");const [dark,setDark]=useState(false);const [cat,setCat]=useState("all");
  const bn=lang==="bn";
  const toggleDark=()=>{const n=!dark;setDark(n);document.body.classList.toggle("dark",n)};
  const shown=items.filter(i=>cat==="all"||i.cat===cat);

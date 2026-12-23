@@ -1,3 +1,3 @@
 import "./globals.css";
-export const metadata={title:"AI সপ্তাহের রাডার | AI Week Radar",description:"সপ্তাহের বিশ্ব AI আপডেটের বাংলা ড্যাশবোর্ড — মডেল, এজেন্ট, লাইভ ভয়েস ও নিরাপত্তা।"};
-export default function RootLayout({children}:{children:React.ReactNode}){return(<html lang="bn"><body>{children}</body></html>)}
+export const metadata={title:"AI Week Radar",description:"A dashboard of the week's world AI updates — models, agents, live voice and safety, with sources."};
+export default function RootLayout({children}:{children:React.ReactNode}){return(<html lang="en"><body>{children}</body></html>)}
