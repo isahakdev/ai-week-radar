@@ -67,8 +67,9 @@ export default function Home(){
  const [lang,setLang]=useState<Lang>("en");const [dark,setDark]=useState(false);const [cat,setCat]=useState("all");
  const [menuOpen,setMenuOpen]=useState(false);const [active,setActive]=useState("home");const [showTop,setShowTop]=useState(false);
  const bn=lang==="bn";
- const toggleDark=()=>{const n=!dark;setDark(n);document.body.classList.toggle("dark",n);try{localStorage.setItem("ai-radar-theme",n?"dark":"light")}catch{}};
- useEffect(()=>{try{if(localStorage.getItem("ai-radar-theme")==="dark"){setDark(true);document.body.classList.add("dark")}}catch{}},[]);
+ const applyTheme=(n:boolean)=>{document.documentElement.classList.toggle("dark",n);document.body.classList.toggle("dark",n);document.querySelector('meta[name="theme-color"]')?.setAttribute("content",n?"#08080a":"#fbfbfd")};
+ const toggleDark=()=>{const n=!dark;setDark(n);applyTheme(n);try{localStorage.setItem("ai-radar-theme",n?"dark":"light")}catch{}};
+ useEffect(()=>{const n=document.documentElement.classList.contains("dark");setDark(n);applyTheme(n)},[]);
  useEffect(()=>{
   const onScroll=()=>setShowTop(window.scrollY>520);
   onScroll();window.addEventListener("scroll",onScroll,{passive:true});
