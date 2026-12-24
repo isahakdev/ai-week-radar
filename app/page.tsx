@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 type Lang="bn"|"en";
 const img={
  hero:"https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1400&q=80",
@@ -56,24 +56,56 @@ const rows=[
  ["GPT-Ada (Voyager)","OpenAI","বিজ্ঞান, চিপ ডিজাইন, ইঞ্জিনিয়ারিং","Science, chip design, engineering","শুধু আমন্ত্রিত প্রতিষ্ঠান","Invited organisations only"],
  ["GPT-6.2 Cyber / Gemini Titanium","OpenAI · Google","দুর্বলতা খোঁজা ও প্যাচ","Finding flaws & patching","অনুমোদিত নিরাপত্তা দল","Approved security teams"],
 ];
+const navLinks=[
+ {id:"home",bn:"হোম",en:"Home"},
+ {id:"radar",bn:"রাডার",en:"Radar"},
+ {id:"compare",bn:"তুলনা",en:"Compare"},
+ {id:"timeline",bn:"টাইমলাইন",en:"Timeline"},
+ {id:"verdict",bn:"রায়",en:"Verdict"},
+];
 export default function Home(){
  const [lang,setLang]=useState<Lang>("en");const [dark,setDark]=useState(false);const [cat,setCat]=useState("all");
+ const [menuOpen,setMenuOpen]=useState(false);const [active,setActive]=useState("home");const [showTop,setShowTop]=useState(false);
  const bn=lang==="bn";
- const toggleDark=()=>{const n=!dark;setDark(n);document.body.classList.toggle("dark",n)};
+ const toggleDark=()=>{const n=!dark;setDark(n);document.body.classList.toggle("dark",n);try{localStorage.setItem("ai-radar-theme",n?"dark":"light")}catch{}};
+ useEffect(()=>{try{if(localStorage.getItem("ai-radar-theme")==="dark"){setDark(true);document.body.classList.add("dark")}}catch{}},[]);
+ useEffect(()=>{
+  const onScroll=()=>setShowTop(window.scrollY>520);
+  onScroll();window.addEventListener("scroll",onScroll,{passive:true});
+  const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)setActive(e.target.id)})},{rootMargin:"-38% 0px -55% 0px"});
+  navLinks.forEach(l=>{const el=document.getElementById(l.id);if(el)obs.observe(el)});
+  return()=>{window.removeEventListener("scroll",onScroll);obs.disconnect()};
+ },[]);
+ const go=(id:string)=>{setMenuOpen(false);setActive(id);document.getElementById(id)?.scrollIntoView({behavior:"smooth",block:"start"})};
  const shown=items.filter(i=>cat==="all"||i.cat===cat);
  return(<>
- <header><div className="wrap nav"><div className="logo">AI <span>{bn?"সপ্তাহের রাডার":"Week Radar"}</span></div>
- <div style={{display:"flex",gap:8}}><button className="btn" onClick={()=>setLang(bn?"en":"bn")}>{bn?"EN":"বাংলা"}</button>
- <button className="btn" onClick={toggleDark}>{dark?"☀️":"🌙"}</button></div></div></header>
+ <header className="site-header"><div className="wrap nav">
+  <a className="logo" href="#home" onClick={e=>{e.preventDefault();go("home")}} aria-label="AI Week Radar home">
+   <span className="logo-mark" aria-hidden="true">◎</span>
+   <span className="logo-text">AI <span>{bn?"সপ্তাহের রাডার":"Week Radar"}</span></span>
+  </a>
+  <nav className="nav-links" aria-label={bn?"প্রধান মেনু":"Main navigation"}>
+   {navLinks.map(l=>(<a key={l.id} href={"#"+l.id} className={active===l.id?"active":""} aria-current={active===l.id?"true":undefined} onClick={e=>{e.preventDefault();go(l.id)}}>{bn?l.bn:l.en}</a>))}
+  </nav>
+  <div className="nav-actions">
+   <button className="btn nav-btn" onClick={()=>setLang(bn?"en":"bn")} aria-label={bn?"Switch to English":"বাংলায় দেখুন"}>{bn?"EN":"বাংলা"}</button>
+   <button className="btn nav-btn icon-btn" onClick={toggleDark} aria-label={dark?(bn?"লাইট মোড":"Light mode"):(bn?"ডার্ক মোড":"Dark mode")}>{dark?"☀️":"🌙"}</button>
+   <button className="btn nav-btn icon-btn hamburger" onClick={()=>setMenuOpen(!menuOpen)} aria-label={menuOpen?(bn?"মেনু বন্ধ করুন":"Close menu"):(bn?"মেনু খুলুন":"Open menu")} aria-expanded={menuOpen} aria-controls="mobile-menu">{menuOpen?"✕":"☰"}</button>
+  </div>
+ </div>
+ {menuOpen&&(<nav id="mobile-menu" className="mobile-menu wrap" aria-label={bn?"মোবাইল মেনু":"Mobile navigation"}>
+  {navLinks.map(l=>(<a key={l.id} href={"#"+l.id} className={active===l.id?"active":""} onClick={e=>{e.preventDefault();go(l.id)}}>{bn?l.bn:l.en}<span aria-hidden="true">→</span></a>))}
+ </nav>)}
+ </header>
  <main className="wrap">
-  <div className="hero"><div>
+  <div className="hero" id="home"><div>
    <div className="eyebrow">{bn?"বিশ্ব AI পর্যালোচনা · ডিসেম্বর ২০২৬":"World AI review · December 2026"}</div>
    <h1>{bn?"এই সপ্তাহে AI যেদিকে মোড় নিল":"Where AI turned this week"}</h1>
    <p className="lead">{bn?"চ্যাটে উত্তর দেওয়ার যুগ পেরিয়ে AI এখন স্ক্রিন দেখে, কম্পিউটার চালায়, ফোন থেকে এজেন্ট চালু করে আর একসঙ্গে শুনে-দেখে-বলে। সপ্তাহের বড় আপডেটগুলো সূত্রসহ এক ড্যাশবোর্ডে — কোনটা আপনার কাজে লাগবে, কোনটা এখনো সীমিত, সেটাও পরিষ্কার করে।":"Beyond chat answers, AI now sees screens, operates computers, launches agents from phones, and listens, watches and speaks at once. The week's big updates in one dashboard, with sources — what you can use, and what is still limited."}</p>
    <div className="pills"><span className="pill">Claude 5.6</span><span className="pill">GPT-Ada</span><span className="pill">Gemini Helium</span><span className="pill">Antigravity Mobile</span><span className="pill">GPT-Live</span></div>
   </div><img src={img.hero} alt="AI artwork"/></div>
 
-  <section><h2>{bn?"রাডারে যা ধরা পড়ল":"On the radar"}</h2>
+  <section id="radar"><h2>{bn?"রাডারে যা ধরা পড়ল":"On the radar"}</h2>
   <p className="sub">{bn?"বিভাগ বেছে ফিল্টার করুন। প্রতিটি কার্ডে তারিখ ও সূত্রের লিংক আছে — দাবিগুলো সংশ্লিষ্ট কোম্পানি/প্রতিবেদনের, নিজে যাচাই করে নেওয়াই ভালো।":"Filter by category. Every card carries its date and source link — claims are the companies'/reports', so verify before relying on them."}</p>
   <div className="filters">{cats.map(c=><button key={c[0]} className={"btn"+(cat===c[0]?" on":"")} onClick={()=>setCat(c[0])}>{bn?c[1]:c[2]}</button>)}</div>
   <div className="grid">{shown.map(i=>(<article className="card" key={i.bn.t}><img src={i.img} alt={i.co}/>
@@ -81,12 +113,12 @@ export default function Home(){
    <h3>{bn?i.bn.t:i.en.t}</h3><p>{bn?i.bn.d:i.en.d}</p>
    <a className="src" href={i.url} target="_blank" rel="noreferrer">{bn?"সূত্র":"Source"}: {i.src} ↗</a></div></article>))}</div></section>
 
-  <section><h2>{bn?"এক নজরে তুলনা":"Side-by-side"}</h2>
+  <section id="compare"><h2>{bn?"এক নজরে তুলনা":"Side-by-side"}</h2>
   <p className="sub">{bn?"কোন মডেল কার জন্য — সীমিত অ্যাক্সেসের বিষয়টা খেয়াল রাখুন।":"Which model is for whom — note the limited-access rows."}</p>
   <div className="tablewrap"><table><thead><tr><th>{bn?"মডেল":"Model"}</th><th>{bn?"কোম্পানি":"Company"}</th><th>{bn?"শক্তির জায়গা":"Strength"}</th><th>{bn?"কার জন্য":"For whom"}</th></tr></thead>
   <tbody>{rows.map(r=>(<tr key={r[0]}><td><b>{r[0]}</b></td><td>{r[1]}</td><td>{bn?r[2]:r[3]}</td><td>{bn?r[4]:r[5]}</td></tr>))}</tbody></table></div></section>
 
-  <section><h2>{bn?"সপ্তাহের টাইমলাইন":"The week's timeline"}</h2>
+  <section id="timeline"><h2>{bn?"সপ্তাহের টাইমলাইন":"The week's timeline"}</h2>
   <div className="timeline">
    <div className="tl"><b>11 Dec</b><p>{bn?"GPT-6.3 Astra — অডিও-ভিডিও সরাসরি বোঝা ফ্ল্যাগশিপ।":"GPT-6.3 Astra — flagship with native audio/video."}</p></div>
    <div className="tl"><b>14 Dec</b><p>{bn?"OpenAI Skydive — স্ক্রিন দেখে কম্পিউটার চালানো এজেন্ট।":"OpenAI Skydive — an agent that operates your computer."}</p></div>
@@ -94,7 +126,7 @@ export default function Home(){
    <div className="tl"><b>21 Dec</b><p>{bn?"Claude Opus/Sonnet 5.6, OpenAI Voyager ও GPT-Ada, Antigravity মোবাইল অ্যাপ, Muse Network।":"Claude Opus/Sonnet 5.6, OpenAI Voyager & GPT-Ada, Antigravity mobile app, Muse Network."}</p></div>
   </div></section>
 
-  <section><div className="verdict"><h2>{bn?"আমাদের রায়: এজেন্টের যুগ, তবে যাচাইয়ের যুগও":"Our verdict: the agent era — and the verification era"}</h2>
+  <section id="verdict"><div className="verdict"><h2>{bn?"আমাদের রায়: এজেন্টের যুগ, তবে যাচাইয়ের যুগও":"Our verdict: the agent era — and the verification era"}</h2>
   <p>{bn?"এই সপ্তাহের মূল সুর একটাই — AI উত্তর থেকে কাজের দিকে যাচ্ছে। কিন্তু যত ক্ষমতা বাড়ছে, মানুষের অনুমতি আর যাচাই ততই গুরুত্বপূর্ণ হচ্ছে: Skydive গুরুত্বপূর্ণ কাজের আগে জিজ্ঞেস করে, সাইবার মডেলগুলো অনুমোদিত দলের বাইরে যায় না, আর সবচেয়ে শক্তিশালী মডেল আমন্ত্রণ ছাড়া মেলে না।":"This week's theme is clear — AI is moving from answers to action. But as power grows, human approval and verification matter more: Skydive asks before important actions, cyber models stay with approved teams, and the strongest model is invitation-only."}</p>
   <div className="check">
    <div><b>{bn?"এখনই ব্যবহারযোগ্য":"Usable now"}</b><br/>{bn?"Claude Sonnet 5.6, Gemini Helium, লাইভ ভয়েস-ভিডিও":"Claude Sonnet 5.6, Gemini Helium, live voice-video"}</div>
@@ -102,6 +134,30 @@ export default function Home(){
    <div><b>{bn?"এখনো সীমিত":"Still limited"}</b><br/>{bn?"GPT-Ada, GPT-6.2 Cyber, Gemini Titanium":"GPT-Ada, GPT-6.2 Cyber, Gemini Titanium"}</div>
   </div></div></section>
  </main>
- <footer><div className="wrap">{bn?"AI সপ্তাহের রাডার · ডিসেম্বর ২০২৬-এর প্রকাশিত প্রতিবেদনের ভিত্তিতে তৈরি। তথ্য সংশ্লিষ্ট সূত্রের দাবি অনুযায়ী; সিদ্ধান্তের আগে মূল সূত্র দেখুন। ছবি: Unsplash।":"AI Week Radar · Built from December 2026 published reports. Details follow the cited sources; check originals before deciding. Photos: Unsplash."}</div></footer>
+ <footer className="site-footer"><div className="wrap">
+  <div className="footer-grid">
+   <div className="footer-brand">
+    <a className="logo" href="#home" onClick={e=>{e.preventDefault();go("home")}}><span className="logo-mark" aria-hidden="true">◎</span><span className="logo-text">AI <span>{bn?"সপ্তাহের রাডার":"Week Radar"}</span></span></a>
+    <p>{bn?"বিশ্বের বড় AI আপডেটগুলো সূত্রসহ এক জায়গায় — কোনটা এখন ব্যবহারযোগ্য, কোনটা এখনো সীমিত, সেটাও পরিষ্কার করে।":"The world's big AI updates in one place, with sources — what you can use now, and what is still limited."}</p>
+   </div>
+   <nav className="footer-col" aria-label={bn?"ফুটার মেনু":"Footer navigation"}>
+    <h4>{bn?"ঘুরে দেখুন":"Explore"}</h4>
+    {navLinks.map(l=>(<a key={l.id} href={"#"+l.id} onClick={e=>{e.preventDefault();go(l.id)}}>{bn?l.bn:l.en}</a>))}
+   </nav>
+   <div className="footer-col">
+    <h4>{bn?"তৈরি করেছেন":"Built by"}</h4>
+    <p className="footer-author">Isahak Ali</p>
+    <p>{bn?"AI দিয়ে আধুনিক ওয়েবসাইট বানাই।":"Building modern websites with AI."}</p>
+    <a href="https://github.com/isahakdev" target="_blank" rel="noreferrer">GitHub ↗</a>
+    <a href="https://www.linkedin.com/in/md-isahak-ali" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+    <a href="mailto:mdisahakali354@gmail.com">mdisahakali354@gmail.com</a>
+   </div>
+  </div>
+  <div className="footer-bottom">
+   <span>© {new Date().getFullYear()} Isahak Ali · AI Week Radar</span>
+   <span>{bn?"ডিসেম্বর ২০২৬-এর প্রকাশিত প্রতিবেদনের ভিত্তিতে। তথ্য সংশ্লিষ্ট সূত্রের দাবি অনুযায়ী; সিদ্ধান্তের আগে মূল সূত্র দেখুন। ছবি: Unsplash।":"Built from December 2026 published reports. Details follow the cited sources; check originals before deciding. Photos: Unsplash."}</span>
+  </div>
+ </div></footer>
+ {showTop&&(<button className="back-to-top" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})} aria-label={bn?"উপরে যান":"Back to top"}>↑</button>)}
  </>);
 }
